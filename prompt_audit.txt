@@ -1,0 +1,23 @@
+ANNEXE - Prompt IA utilisé pour générer le script Detect-BruteForce.ps1
+Outil : Claude (Anthropic)    Date : décembre 2026
+
+--- Prompt ---
+Je suis administrateur de l'Active Directory esup.local (deux contrôleurs de domaine Windows Server 2022 :
+SRV-DC01 et SRV-DC02). L'audit des connexions est activé par GPO (validation des identifiants, Kerberos,
+ouverture de session, verrouillage). Écris un script PowerShell commenté en français, compatible PowerShell 5.1, qui :
+- interroge le journal Sécurité de tous les DC (Get-ADDomainController + Invoke-Command) sur une période paramétrable ;
+- analyse les événements 4625, 4771, 4776 (échecs) et 4740 (verrouillages), en lisant le XML de chaque événement
+  pour extraire le compte, la source (IP ou poste) et le code d'état, traduit en français ;
+- ignore les succès (4776 avec statut 0x0) et les comptes machine ;
+- lève une alerte « Force brute » si un compte subit au moins N échecs dans une fenêtre glissante de M minutes,
+  et une alerte « Password spraying » si une même source échoue sur au moins K comptes différents ;
+- attribue une gravité (Haute si le compte a été verrouillé ou si le seuil est dépassé de 2 fois) ;
+- affiche un résumé coloré, exporte les échecs en CSV et produit un rapport d'audit HTML
+  (synthèse, alertes, verrouillages, comptes et sources les plus actifs, recommandations) ;
+- renvoie le code 1 s'il y a des alertes, pour pouvoir être planifié.
+
+--- Vérifications faites après génération ---
+- Relecture du code et des numéros d'événements.
+- Simulation d'une attaque par force brute (6 mauvais mots de passe sur emma.bernard) : alerte levée, compte verrouillé détecté.
+- Simulation d'un password spraying (1 mauvais mot de passe sur 4 comptes depuis PC-CLIENT01) : alerte levée.
+- Ouverture du rapport HTML et contrôle des chiffres avec l'Observateur d'événements.

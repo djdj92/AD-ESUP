@@ -1,0 +1,19 @@
+# Fichiers générés à l'exécution des scripts - ne jamais versionner
+
+# Mots de passe initiaux exportés par le script d'import
+mdp_initiaux_*.csv
+
+# Journaux et sorties
+*.log
+Sorties/
+C:/Scripts/Sorties/
+
+# Rapports et exports d'audit
+Rapport_Audit_*.html
+Echecs_Authentification_*.csv
+Audit/
+*.evtx
+
+# Divers Windows
+Thumbs.db
+desktop.ini

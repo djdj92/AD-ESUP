@@ -1,0 +1,28 @@
+ANNEXE - Prompt IA utilisé pour générer le script Import-UtilisateursESUP.ps1
+Outil : Claude (Anthropic)    Date : décembre 2026
+
+--- Prompt ---
+Je suis administrateur système pour l'ESUP (domaine Active Directory esup.local, Windows Server 2022).
+Écris un script PowerShell commenté en français et réutilisable qui importe des utilisateurs depuis un CSV
+(séparateur ;, UTF-8) avec les colonnes Matricule;Prenom;Nom;Campus;Profil.
+
+Contraintes :
+- Arborescence cible : OU=<Profil>,OU=<Campus>,OU=ESUP,DC=esup,DC=local
+  Campus autorisés : Paris, Lyon, Nantes. Profils autorisés : Etudiants, Intervenants, Administration, IT.
+- Ajouter chaque utilisateur au groupe GG-<Profil>.
+- Identifiant prenom.nom en minuscules, sans accents, 20 caractères max, suffixe numérique en cas d'homonyme.
+- Mot de passe initial aléatoire (générateur cryptographique) conforme à la politique du domaine :
+  12 caractères minimum et complexité. Changement obligatoire à la première connexion.
+- Ne jamais écrire de mot de passe en clair dans le journal : n'y mettre que son empreinte SHA-256.
+  Exporter les mots de passe initiaux dans un fichier séparé lisible uniquement par les administrateurs.
+- Gestion des erreurs : try/catch par ligne (une ligne invalide ne bloque pas les autres),
+  contrôle des colonnes, des champs vides, du campus et du profil.
+- Idempotence : stocker le matricule dans employeeID et ignorer une ligne déjà importée.
+- Prise en charge de -WhatIf pour simuler sans rien modifier.
+- Journal horodaté et bilan final (créés / ignorés / erreurs).
+
+--- Vérifications faites après génération ---
+- Lecture du code ligne par ligne et adaptation des noms d'OU et de groupes.
+- Test en simulation (-WhatIf), puis import réel.
+- Relance du script pour vérifier l'idempotence (0 création, toutes les lignes ignorées).
+- Contrôle des lignes volontairement fausses du CSV (campus « Marseille », prénom vide).
